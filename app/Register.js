@@ -2,14 +2,13 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import {AsyncStorage} from '@react-native-async-storage/async-storage'
 
 export default function Register(){
 
   const routes = useRouter();
 
   const [user, setUser] = useState({
-    name : "",
+    nome : "",
     email : "",
     password : ""
   })
@@ -17,12 +16,17 @@ export default function Register(){
   const [error,setError] = useState(false);
 
   async function saveUser(user){
-    if(user.name === "" || user.email === "" || user.password === ""){
+    if(user.nome === "" || user.email === "" || user.password === ""){
       setError(true);
       return Alert.alert("Erro, todos os campos devem ser preenchidos!");
     }
     try{
-      await AsyncStorage.setItem('user', JSON.stringify(user));
+      const response = await fetch("http://192.168.0.18:8080/login/register",{
+        method : "POST",
+        headers : {"Content-type" : "application/json"},
+        body : JSON.stringify(user)
+      })
+      
       Alert.alert("Registro feito com Sucesso!");
       routes.push('/home');
     }
@@ -45,8 +49,8 @@ export default function Register(){
             <Text style={styles.label}>Nome</Text>
             <TextInput
               style={[styles.input, error && {borderColor : "#e53e53"}]}
-              value={user.name}
-              onChangeText={(e) => setUser(prev => ({...user,name: e}))}
+              value={user.nome} 
+              onChangeText={(e) => setUser(prev => ({...user,nome: e}))}
             />
           </View>
           <View style={styles.inputContainer}>

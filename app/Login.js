@@ -14,25 +14,23 @@ export default function Login(){
 
   const [error,setError] = useState(false);
 
-  async function submitData(user){
+  async function submitLogin(user){
     if(user.email === "" || user.password === ""){
       setError(true);
       return Alert.alert("Erro, Usuário e senha devem ser preenchidos!");
     }
-    if(user.email ==="t" && user.password === "123"){
-      router.push('/home')
+    try{
+    const data = await fetch("http://192.168.0.18:8080/login/register", {
+        method : "POST",
+        headers : {"Content-type" : "application/json"},
+        body : JSON.stringify(user)
+    })
+    Alert.alert("Autenticado com sucesso!");
+    router.push("/home");
     }
-    // try{
-    // const data = await fetch("localhost:8080/auth/login", {
-    //     method : "POST",
-    //     headers : {"Content-type" : "application/json"},
-    //     body : JSON.stringify(user)
-    // })
-    // const response = await data.json()
-    // }
-    // catch(error){
-    //     Alert.alert(error.message)
-    // }
+    catch(error){
+        Alert.alert(error.message)
+    }
     
   }
 
@@ -67,7 +65,7 @@ export default function Login(){
               secureTextEntry
             />
           </View>
-          <TouchableOpacity style={styles.button} onPress={() => submitData(user)}>
+          <TouchableOpacity style={styles.button} onPress={() => submitLogin(user)}>
             <Text style={styles.buttonText}>Enviar</Text>
           </TouchableOpacity>
           <View style={styles.register}>
