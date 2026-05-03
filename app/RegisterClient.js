@@ -1,6 +1,8 @@
 import Header from '@/components/Header';
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, ScrollView, Alert, Modal } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+
 
 export default function RegisterClient() {
   const [form, setForm] = useState({
@@ -10,6 +12,41 @@ export default function RegisterClient() {
     plano: '',
     telefone: ''
   });
+
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [date, setDate] = useState(new Date());
+  const [showPlanoModal, setShowPlanoModal] = useState(false);
+  
+
+const onChangeDate = (event, selectedDate) => {
+  setShowDatePicker(false);
+  if (selectedDate) {
+    setDate(selectedDate);
+
+    // formatando para YYYY-MM-DD (igual seu backend espera)
+    const formatted = selectedDate.toISOString().split('T')[0];
+    handleChange('dataVencimento', formatted);
+  }
+};
+
+  async function submitData(form) {
+    try{
+      const response = await fetch("http://192.168.0.118:8080/client/save",{
+        method : "POST",
+        headers : { "Content-type" : "application/json"},
+        body : JSON.stringify(form)
+      })
+        if(!response.ok){
+          const message = await response.json();
+          Alert.alert(message)
+        }
+      Alert.alert("Cadastrado com sucesso!");
+
+    } catch (error){
+      Alert.alert(error.message);
+    }
+    
+  }
 
   const handleChange = (name, value) => {
     setForm({ ...form, [name]: value });
@@ -35,12 +72,21 @@ export default function RegisterClient() {
           onChangeText={(text) => handleChange('nome', text)}
         />
 
-        <TextInput
-          placeholder="Data de Vencimento (YYYY-MM-DD) *"
-          style={styles.input}
-          value={form.dataVencimento}
-          onChangeText={(text) => handleChange('dataVencimento', text)}
-        />
+        <TouchableOpacity onPress={() => setShowDatePicker(true)} style={styles.input}>
+  <Text>
+    {form.dataVencimento || 'Selecionar data de vencimento *'}
+  </Text>
+</TouchableOpacity>
+
+{showDatePicker && (
+  <DateTimePicker
+    value={date}
+    mode="date"
+    display="spinner"
+    onChange={onChangeDate}
+    locale="pt-BR"
+  />
+)}
 
         <TextInput
           placeholder="Valor a pagar *"
@@ -50,12 +96,48 @@ export default function RegisterClient() {
           onChangeText={(text) => handleChange('valor', text)}
         />
 
-        <TextInput
-          placeholder="Plano *"
-          style={styles.input}
-          value={form.plano}
-          onChangeText={(text) => handleChange('plano', text)}
-        />
+        <TouchableOpacity
+  style={styles.input}
+  onPress={() => setShowPlanoModal(true)}
+>
+  <Text style={{ color: form.plano ? '#000' : '#999' }}>
+    {form.plano || 'Selecione um plano *'}
+  </Text>
+</TouchableOpacity>
+
+<Modal
+  visible={showPlanoModal}
+  transparent
+  animationType="fade"
+>
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalContent}>
+
+      <TouchableOpacity
+        onPress={() => {
+          handleChange('plano', 'PLANO1');
+          setShowPlanoModal(false);
+        }}
+      >
+        <Text style={styles.option}>Plano 1</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => {
+          handleChange('plano', 'PLANO2');
+          setShowPlanoModal(false);
+        }}
+      >
+        <Text style={styles.option}>Plano 2</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={() => setShowPlanoModal(false)}>
+        <Text style={styles.cancel}>Cancelar</Text>
+      </TouchableOpacity>
+
+    </View>
+  </View>
+</Modal>
 
         <TextInput
           placeholder="Telefone *"
@@ -65,7 +147,7 @@ export default function RegisterClient() {
           onChangeText={(text) => handleChange('telefone', text)}
         />
 
-        <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+        <TouchableOpacity style={styles.button} onPress={() => submitData(form)}>
           <Text style={styles.buttonText}>Cadastrar</Text>
         </TouchableOpacity>
       </View>
@@ -120,5 +202,30 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+
+   modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+
+  modalContent: {
+    width: '80%',
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 20
+  },
+
+  option: {
+    fontSize: 16,
+    paddingVertical: 12
+  },
+
+  cancel: {
+    marginTop: 10,
+    textAlign: 'center',
+    color: 'red'
   }
 });

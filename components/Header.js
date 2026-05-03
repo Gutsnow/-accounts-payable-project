@@ -16,9 +16,10 @@ export default function Header(){
       {open && (
         <View style={styles.menu}>
           <Text style={styles.item} onPress={() => router.push('/home')}>Home</Text>
-          <Text style={styles.item} onPress={() => router.push('/RegisterClient')}>Cadastrar</Text>
-          <Text style={styles.item} onPress={() => router.push('')}>A receber</Text>
-          <Text style={styles.item} onPress={() => router.push('')}>Clientes</Text>
+          <Text style={styles.item} onPress={() => router.push('/registerClient')}>Cadastrar</Text>
+          <Text style={styles.item} onPress={() => router.push('/clientsPage?tipo=PENDENTE')}>A receber</Text>
+          <Text style={styles.item} onPress={() => router.push('/clientsPage?tipo=PAGO')}>Pagos</Text>
+          <Text style={styles.item} onPress={() => router.push('/clientsPage')}>Todos</Text>
         </View>
       )}
 
